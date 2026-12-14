@@ -82,6 +82,46 @@ spec:
                   template:
                     type: string
                 type: object
+              serviceExposures:
+                items:
+                  properties:
+                    domainRefs:
+                      items:
+                        properties:
+                          apiVersion:
+                            type: string
+                          kind:
+                            minLength: 1
+                            type: string
+                          name:
+                            minLength: 1
+                            type: string
+                        required:
+                        - kind
+                        - name
+                        type: object
+                      type: array
+                    hostnames:
+                      items:
+                        type: string
+                      type: array
+                    routes:
+                      items:
+                        properties:
+                          path:
+                            type: string
+                          port:
+                            format: int32
+                            type: integer
+                          workloadName:
+                            type: string
+                        required:
+                        - port
+                        - workloadName
+                        type: object
+                      type: array
+                  type: object
+                type: array
               tenantEvents:
                 properties:
                   create:
@@ -129,6 +169,42 @@ spec:
                       type: object
                     type: array
                 type: object
+              tenantExposures:
+                items:
+                  properties:
+                    domainRefs:
+                      items:
+                        properties:
+                          apiVersion:
+                            type: string
+                          kind:
+                            minLength: 1
+                            type: string
+                          name:
+                            minLength: 1
+                            type: string
+                        required:
+                        - kind
+                        - name
+                        type: object
+                      type: array
+                    routes:
+                      items:
+                        properties:
+                          path:
+                            type: string
+                          port:
+                            format: int32
+                            type: integer
+                          workloadName:
+                            type: string
+                        required:
+                        - port
+                        - workloadName
+                        type: object
+                      type: array
+                  type: object
+                type: array
               version:
                 type: string
               workloads:

@@ -28,6 +28,8 @@ type TenantStatus struct {
 // +genclient
 
 type Tenant struct {
+	appruntimebtp.ZZZTenant
+
 	metav1.TypeMeta   `json:",inline"`
 	metav1.ObjectMeta `json:"metadata,omitempty"`
 

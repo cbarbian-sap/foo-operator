@@ -25,6 +25,8 @@ type ApplicationStatus struct {
 // +genclient
 
 type Application struct {
+	appruntimebtp.ZZZApplication `json:",inline"`
+
 	metav1.TypeMeta   `json:",inline"`
 	metav1.ObjectMeta `json:"metadata,omitempty"`
 
