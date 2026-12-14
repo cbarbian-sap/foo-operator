@@ -1,19 +1,19 @@
 package v1alpha1
 
 import (
-	appruntimebase "github.com/sap/app-operator-runtime/api/base"
-	appruntimebasetypes "github.com/sap/app-operator-runtime/pkg/base/types"
+	appruntimebtp "github.com/sap/app-operator-runtime/api/btp"
+	appruntimebtptypes "github.com/sap/app-operator-runtime/pkg/btp/types"
 
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/runtime"
 )
 
 type TenantOperationSpec struct {
-	appruntimebase.TenantOperationSpec `json:",inline"`
+	appruntimebtp.TenantOperationSpec `json:",inline"`
 }
 
 type TenantOperationStatus struct {
-	appruntimebase.TenantOperationStatus `json:",inline"`
+	appruntimebtp.TenantOperationStatus `json:",inline"`
 }
 
 // +kubebuilder:object:root=true
@@ -35,7 +35,7 @@ type TenantOperation struct {
 	Status TenantOperationStatus `json:"status,omitempty"`
 }
 
-var _ appruntimebasetypes.TenantOperation = &TenantOperation{}
+var _ appruntimebtptypes.TenantOperation = &TenantOperation{}
 
 // +kubebuilder:object:root=true
 

@@ -1,19 +1,19 @@
 package v1alpha1
 
 import (
-	appruntimebase "github.com/sap/app-operator-runtime/api/base"
-	appruntimebasetypes "github.com/sap/app-operator-runtime/pkg/base/types"
+	appruntimebtp "github.com/sap/app-operator-runtime/api/btp"
+	appruntimebtptypes "github.com/sap/app-operator-runtime/pkg/btp/types"
 
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/runtime"
 )
 
 type ApplicationSpec struct {
-	appruntimebase.ApplicationSpec `json:",inline"`
+	appruntimebtp.ApplicationSpec `json:",inline"`
 }
 
 type ApplicationStatus struct {
-	appruntimebase.ApplicationStatus `json:",inline"`
+	appruntimebtp.ApplicationStatus `json:",inline"`
 }
 
 // +kubebuilder:object:root=true
@@ -33,7 +33,7 @@ type Application struct {
 	Status ApplicationStatus `json:"status,omitempty"`
 }
 
-var _ appruntimebasetypes.Application = &Application{}
+var _ appruntimebtptypes.Application = &Application{}
 
 // +kubebuilder:object:root=true
 

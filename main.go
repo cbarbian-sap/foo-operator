@@ -4,10 +4,16 @@ import (
 	"flag"
 	"os"
 
+	appruntimebtp "github.com/sap/app-operator-runtime/api/btp"
+	appruntimebtpapplication "github.com/sap/app-operator-runtime/pkg/btp/application"
+	appruntimebtpapplicationversion "github.com/sap/app-operator-runtime/pkg/btp/applicationversion"
+	appruntimebtptenant "github.com/sap/app-operator-runtime/pkg/btp/tenant"
+	appruntimebtptenantoperation "github.com/sap/app-operator-runtime/pkg/btp/tenantoperation"
 	appruntimecoreapplication "github.com/sap/app-operator-runtime/pkg/core/application"
 	appruntimecoreapplicationversion "github.com/sap/app-operator-runtime/pkg/core/applicationversion"
 	appruntimecoretenant "github.com/sap/app-operator-runtime/pkg/core/tenant"
 	appruntimecoretenantoperation "github.com/sap/app-operator-runtime/pkg/core/tenantoperation"
+	appruntimecoretypes "github.com/sap/app-operator-runtime/pkg/core/types"
 
 	"k8s.io/apimachinery/pkg/runtime"
 	ctrlutilruntime "k8s.io/apimachinery/pkg/util/runtime"
@@ -18,7 +24,6 @@ import (
 	ctrlmetricsserver "sigs.k8s.io/controller-runtime/pkg/metrics/server"
 
 	"github.com/cbarbian-sap/foo-operator/apis/example.com/v1alpha1"
-	"github.com/cbarbian-sap/foo-operator/internal/generator"
 )
 
 func main() {
@@ -66,25 +71,25 @@ func main() {
 		os.Exit(1)
 	}
 
-	if err := appruntimecoreapplication.NewReconciler[*v1alpha1.Application, *v1alpha1.ApplicationVersion, *v1alpha1.Tenant]("fooapplication", mgr.GetConfig(), v1alpha1.SchemeBuilder, generator.NewApplicationGenerator()).
+	if err := appruntimecoreapplication.NewReconciler[*v1alpha1.Application, *v1alpha1.ApplicationVersion, *v1alpha1.Tenant]("fooapplication", mgr.GetConfig(), v1alpha1.SchemeBuilder, newApplicationGenerator()).
 		SetupWithManager(mgr); err != nil {
 		setupLog.Error(err, "unable to create controller", "controller", "Application")
 		os.Exit(1)
 	}
 
-	if err := appruntimecoreapplicationversion.NewReconciler[*v1alpha1.Application, *v1alpha1.ApplicationVersion, *v1alpha1.Tenant]("fooapplicationversion", mgr.GetConfig(), v1alpha1.SchemeBuilder, generator.NewApplicationVersionGenerator()).
+	if err := appruntimecoreapplicationversion.NewReconciler[*v1alpha1.Application, *v1alpha1.ApplicationVersion, *v1alpha1.Tenant]("fooapplicationversion", mgr.GetConfig(), v1alpha1.SchemeBuilder, newApplicationVersionGenerator()).
 		SetupWithManager(mgr); err != nil {
 		setupLog.Error(err, "unable to create controller", "controller", "ApplicationVersion")
 		os.Exit(1)
 	}
 
-	if err := appruntimecoretenant.NewReconciler[*v1alpha1.Application, *v1alpha1.ApplicationVersion, *v1alpha1.Tenant, *v1alpha1.TenantOperation]("footenant", mgr.GetConfig(), v1alpha1.SchemeBuilder, generator.NewTenantGenerator()).
+	if err := appruntimecoretenant.NewReconciler[*v1alpha1.Application, *v1alpha1.ApplicationVersion, *v1alpha1.Tenant, *v1alpha1.TenantOperation]("footenant", mgr.GetConfig(), v1alpha1.SchemeBuilder, newTenantGenerator()).
 		SetupWithManager(mgr); err != nil {
 		setupLog.Error(err, "unable to create controller", "controller", "Tenant")
 		os.Exit(1)
 	}
 
-	if err := appruntimecoretenantoperation.NewReconciler[*v1alpha1.Application, *v1alpha1.ApplicationVersion, *v1alpha1.Tenant, *v1alpha1.TenantOperation]("footenantoperation", mgr.GetConfig(), v1alpha1.SchemeBuilder, generator.NewTenantOperationGenerator()).
+	if err := appruntimecoretenantoperation.NewReconciler[*v1alpha1.Application, *v1alpha1.ApplicationVersion, *v1alpha1.Tenant, *v1alpha1.TenantOperation]("footenantoperation", mgr.GetConfig(), v1alpha1.SchemeBuilder, newTenantOperationGenerator()).
 		SetupWithManager(mgr); err != nil {
 		setupLog.Error(err, "unable to create controller", "controller", "TenantOperation")
 		os.Exit(1)
@@ -104,4 +109,20 @@ func main() {
 		setupLog.Error(err, "problem running manager")
 		os.Exit(1)
 	}
+}
+
+func newApplicationGenerator() appruntimecoretypes.ApplicationGenerator[*v1alpha1.Application] {
+	return appruntimebtpapplication.NewGenerator[*v1alpha1.Application]()
+}
+
+func newApplicationVersionGenerator() appruntimecoretypes.ApplicationVersionGenerator[*v1alpha1.Application, *v1alpha1.ApplicationVersion] {
+	return appruntimebtpapplicationversion.NewGenerator[*v1alpha1.Application, *v1alpha1.ApplicationVersion, appruntimebtp.Workload]()
+}
+
+func newTenantGenerator() appruntimecoretypes.TenantGenerator[*v1alpha1.Application, *v1alpha1.ApplicationVersion, *v1alpha1.Tenant, *v1alpha1.TenantOperation] {
+	return appruntimebtptenant.NewGenerator[*v1alpha1.Application, *v1alpha1.ApplicationVersion, *v1alpha1.Tenant, *v1alpha1.TenantOperation]()
+}
+
+func newTenantOperationGenerator() appruntimecoretypes.TenantOperationGenerator[*v1alpha1.Application, *v1alpha1.ApplicationVersion, *v1alpha1.Tenant, *v1alpha1.TenantOperation] {
+	return appruntimebtptenantoperation.NewGenerator[*v1alpha1.Application, *v1alpha1.ApplicationVersion, *v1alpha1.Tenant, *v1alpha1.TenantOperation, appruntimebtp.Workload]()
 }
